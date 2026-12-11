@@ -4,3 +4,7 @@ class DuplicateEmailError(Exception):
 
 class InvalidCredentialsError(Exception):
     """Raised when the email or password is wrong at login."""
+
+
+class ForbiddenError(Exception):
+    """Raised when a user tries something their role does not allow."""
