@@ -20,3 +20,6 @@ def create_token(user_id, role):
         "exp": datetime.now(timezone.utc) + timedelta(hours=TOKEN_HOURS),
     }
     return jwt.encode(payload, JWT_SECRET, algorithm=JWT_ALGORITHM)
+
+def decode_token(token):
+    return jwt.decode(token, JWT_SECRET, algorithms=[JWT_ALGORITHM])
