@@ -16,3 +16,7 @@ class NotFoundError(Exception):
 
 class ConflictError(Exception):
     """The request clashes with existing data."""
+
+
+class InvalidInputError(Exception):
+    """The input value is not allowed."""
