@@ -1,6 +1,6 @@
 from datetime import datetime, timezone
 
-from app.models import Event
+from app.models import Booking, Event
 from app.services.errors import ConflictError, ForbiddenError, InvalidInputError, NotFoundError
 
 
@@ -59,6 +59,18 @@ def add_seats(db, role, event_id, count):
     event.seats_available += count
     db.commit()
     return event
+
+
+def delete_event(db, role, event_id):
+    if role != "admin":
+        raise ForbiddenError("Only admins can delete events")
+    event = db.query(Event).filter(Event.id == event_id).first()
+    if event is None:
+        raise NotFoundError("Event not found")
+    if db.query(Booking).filter(Booking.event_id == event_id).first() is not None:
+        raise ConflictError("Event has bookings and cannot be deleted")
+    db.delete(event)
+    db.commit()
 
 
 def list_upcoming_events(db):

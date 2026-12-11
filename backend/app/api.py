@@ -12,6 +12,7 @@ from app.services.booking_service import book_tickets, cancel_booking, list_my_b
 from app.services.event_service import (
     add_seats,
     create_event,
+    delete_event,
     list_upcoming_events,
     search_events,
     update_event,
@@ -181,6 +182,12 @@ def update(event_id: int, body: EventUpdateIn, me=Depends(get_me), db=Depends(ge
         price_paise=body.price_paise,
     )
     return event_out(event)
+
+
+@router.delete("/api/events/{event_id}", status_code=204)
+def delete(event_id: int, me=Depends(get_me), db=Depends(get_db)):
+    delete_event(db, me["role"], event_id)
+    return None
 
 
 @router.post("/api/events/{event_id}/seats")
