@@ -1,10 +1,18 @@
 class DuplicateEmailError(Exception):
-    """Raised when someone registers with an email that already exists."""
+    """An account with this email already exists."""
 
 
 class InvalidCredentialsError(Exception):
-    """Raised when the email or password is wrong at login."""
+    """Email or password is wrong."""
 
 
 class ForbiddenError(Exception):
-    """Raised when a user tries something their role does not allow."""
+    """The user is not allowed to do this."""
+
+
+class NotFoundError(Exception):
+    """The item does not exist."""
+
+
+class ConflictError(Exception):
+    """The request clashes with existing data."""
