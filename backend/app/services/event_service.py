@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from app.models import Event
-from app.services.errors import ForbiddenError
+from app.services.errors import ConflictError, ForbiddenError, NotFoundError
 
 
 def create_event(db, role, code, name, venue, category, starts_at, price_paise, seats_available):
@@ -17,6 +17,33 @@ def create_event(db, role, code, name, venue, category, starts_at, price_paise, 
         seats_available=seats_available,
     )
     db.add(event)
+    db.commit()
+    return event
+
+
+def update_event(db, role, event_id, code=None, name=None, venue=None,
+                 category=None, starts_at=None, price_paise=None):
+    if role != "admin":
+        raise ForbiddenError("Only admins can change events")
+    event = db.query(Event).filter(Event.id == event_id).first()
+    if event is None:
+        raise NotFoundError("Event not found")
+    if code is not None:
+        new_code = code.strip().upper()
+        clash = db.query(Event).filter(Event.event_code == new_code, Event.id != event_id).first()
+        if clash:
+            raise ConflictError("Event code already exists")
+        event.event_code = new_code
+    if name is not None:
+        event.name = name
+    if venue is not None:
+        event.venue = venue
+    if category is not None:
+        event.category = category
+    if starts_at is not None:
+        event.starts_at = starts_at
+    if price_paise is not None:
+        event.price_paise = price_paise
     db.commit()
     return event
 
