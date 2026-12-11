@@ -1,7 +1,7 @@
 from datetime import datetime, timezone
 
 from app.models import Event
-from app.services.errors import ConflictError, ForbiddenError, NotFoundError
+from app.services.errors import ConflictError, ForbiddenError, InvalidInputError, NotFoundError
 
 
 def create_event(db, role, code, name, venue, category, starts_at, price_paise, seats_available):
@@ -44,6 +44,19 @@ def update_event(db, role, event_id, code=None, name=None, venue=None,
         event.starts_at = starts_at
     if price_paise is not None:
         event.price_paise = price_paise
+    db.commit()
+    return event
+
+
+def add_seats(db, role, event_id, count):
+    if role != "admin":
+        raise ForbiddenError("Only admins can add seats")
+    if not isinstance(count, int) or count < 1:
+        raise InvalidInputError("Seats to add must be a whole number, 1 or more")
+    event = db.query(Event).filter(Event.id == event_id).first()
+    if event is None:
+        raise NotFoundError("Event not found")
+    event.seats_available += count
     db.commit()
     return event
 
